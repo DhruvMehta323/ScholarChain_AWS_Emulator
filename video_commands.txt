@@ -1,0 +1,56 @@
+AWS EMULATOR BONUS DEMO: COMMANDS
+Copy only the lines between the ===== headers. Do not paste the header lines.
+Terminal only for the whole video. Never open the real AWS console.
+
+===== BEFORE RECORDING (not on camera) =====
+unset AWS_PROFILE
+EMU=~/Desktop/ScholarChain-AWS-Emulator-Bonus
+cd "$EMU"
+docker stop scholarchain-emulator 2>/dev/null
+clear
+
+===== STEP 1: Setup (Dockerfile, image, start, endpoint) =====
+head -20 Dockerfile
+docker images scholarchain-aws-emulator
+docker run -d --rm --name scholarchain-emulator --platform linux/arm64 --memory=2g --memory-swap=2g -p 127.0.0.1:9297:9297 -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" scholarchain-aws-emulator -p 9297
+docker ps --filter name=scholarchain-emulator
+cat emulator-env.sh
+source emulator-env.sh
+env | grep -E '^AWS_' | grep -v SECRET
+aws sts get-caller-identity
+
+===== STEP 2: S3 + DynamoDB setup and negative tests =====
+./setup-resources.sh
+aws s3api list-buckets --query 'Buckets[].Name'
+aws dynamodb list-tables
+
+===== STEP 3: Provenance verification across S3 + DynamoDB =====
+python3 verify-provenance.py
+python3 -m json.tool results/verification.json | head -30
+
+===== STEP 4: ScholarChain embedding queue + DLQ =====
+grep -rnE 'max_receive_count|maxReceiveCount|visibility_timeout_seconds|message_retention_seconds|receive_wait_time_seconds' ~/Desktop/ScholarChain/infra/terraform | grep -v '\.terraform/' | head -12
+./sqs-dlq-test.sh
+aws sqs list-queues
+DLQ=$(aws sqs get-queue-url --queue-name scholarchain-embedding-jobs-dlq --query QueueUrl --output text)
+aws sqs get-queue-attributes --queue-url "$DLQ" --attribute-names ApproximateNumberOfMessages
+
+===== STEP 5: Differential comparison + limitations (report) =====
+grep -n '^## ' AWS_Emulator_Report.md
+less AWS_Emulator_Report.md
+(in less: type /Differential and press Enter, scroll with space, then /Limitations, press q to quit)
+
+===== STEP 6: State is in memory (restart = clean) =====
+docker stop scholarchain-emulator
+docker run -d --rm --name scholarchain-emulator --platform linux/arm64 --memory=2g --memory-swap=2g -p 127.0.0.1:9297:9297 -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" scholarchain-aws-emulator -p 9297
+sleep 3
+source emulator-env.sh
+aws s3api list-buckets --query 'Buckets[].Name'
+aws dynamodb list-tables
+docker stop scholarchain-emulator
+
+===== OPTIONAL: one-shot rerun =====
+docker run -d --rm --name scholarchain-emulator --platform linux/arm64 --memory=2g --memory-swap=2g -p 127.0.0.1:9297:9297 -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" scholarchain-aws-emulator -p 9297
+source emulator-env.sh
+./run-all.sh
+docker stop scholarchain-emulator

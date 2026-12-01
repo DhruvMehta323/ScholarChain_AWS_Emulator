@@ -1,0 +1,23 @@
+{
+  "ArtifactId": {
+    "S": "scholarchain-phase03-dataset-manifest"
+  },
+  "S3Bucket": {
+    "S": "scholarchain-bonus-demo"
+  },
+  "S3Key": {
+    "S": "scholarchain/datasets/phase-03/dataset-manifest.yaml"
+  },
+  "SHA256": {
+    "S": "df63cbc599c98afb5b257d378932f7bf632ca11ade25bb43a29f7021937ac9c6"
+  },
+  "SizeBytes": {
+    "N": "34913"
+  },
+  "Dataset": {
+    "S": "ScholarChain dataset manifest"
+  },
+  "Experiment": {
+    "S": "AWS Emulator provenance verification"
+  }
+}

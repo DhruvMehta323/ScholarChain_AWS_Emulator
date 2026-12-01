@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-12-01T03:28:08.039629+00:00",
+  "emulated_account": "000000000000",
+  "bucket": "scholarchain-bonus-demo",
+  "key": "scholarchain/datasets/phase-03/dataset-manifest.yaml",
+  "table": "ScholarChainDatasetProvenance",
+  "size_bytes": 34913,
+  "sha256": "df63cbc599c98afb5b257d378932f7bf632ca11ade25bb43a29f7021937ac9c6",
+  "checks": {
+    "s3_bucket_matches": true,
+    "s3_key_matches": true,
+    "sha256_matches": true,
+    "size_matches": true,
+    "local_copy_matches": true
+  },
+  "result": "PASS"
+}
